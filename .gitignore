@@ -1,0 +1,7 @@
+# Build outputs
+/target/
+/debug/
+
+# Rust backups and Windows debug artifacts
+**/*.rs.bk
+*.pdb

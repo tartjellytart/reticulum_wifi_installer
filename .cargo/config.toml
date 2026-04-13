@@ -1,0 +1,6 @@
+﻿# Configure for ESP-IDF Xtensa target
+[build]
+target = "xtensa-esp32-espidf"
+
+[target.xtensa-esp32-espidf]
+runner = "espflash flash --chip esp32 --monitor"

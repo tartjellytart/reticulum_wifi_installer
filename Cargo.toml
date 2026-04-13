@@ -1,0 +1,87 @@
+[package]
+edition      = "2024"
+name         = "reticulum_wifi_installer"
+rust-version = "1.88"
+version      = "0.1.0"
+
+[[bin]]
+name = "reticulum_wifi_installer"
+path = "./src/bin/main.rs"
+
+[dependencies]
+esp-hal = { version = "~1.0", default-features = false, features = ["esp32", "log-04", "unstable"] }
+
+esp-rtos = { version = "0.2.0", features = [
+  "embassy",
+  "esp-alloc",
+  # "esp-radio",  # Disabled - using local modified esp-radio instead
+  "esp32",
+  "log-04",
+] }
+
+esp-bootloader-esp-idf = { version = "0.4.0", features = ["esp32", "log-04"] }
+log                    = "0.4.27"
+
+embassy-net = { version = "0.7.1", features = [
+  "dhcpv4",
+  "log",
+  "medium-ethernet",
+  "tcp",
+  "udp",
+] }
+embedded-io = "0.7.1"
+embedded-io-async = "0.7.0"
+esp-alloc = "0.9.0"
+esp-println = { version = "0.16.1", features = ["esp32", "log-04"] }
+# for more networking protocol support see https://crates.io/crates/edge-net
+embassy-executor = { version = "0.9.1", features = ["log"] }
+embassy-time = { version = "0.5.0", features = ["log"] }
+# esp-radio disabled for minimal boot test
+# esp-radio = { version = "0.17.0", default-features = false, features = [
+#   "esp-alloc",
+#   "esp32",
+#   "log-04",
+#   "smoltcp",
+#   "unstable",
+#   "wifi",
+# ] }
+smoltcp = { version = "0.12.0", default-features = false, features = [
+  "log",
+  "medium-ethernet",
+  "multicast",
+  "proto-dhcpv4",
+  "proto-dns",
+  "proto-ipv4",
+  "socket-dns",
+  "socket-icmp",
+  "socket-raw",
+  "socket-tcp",
+  "socket-udp",
+] }
+
+critical-section = "1.2.0"
+static_cell      = "2.1.1"
+reticulum-rs = { path = "../reticulum-rs", default-features = false, features = ["esp32-wifi"] }
+
+# Patch esp-radio, esp-hal, and esp-rom-sys to use our local modified versions
+[patch.crates-io]
+# esp-radio = { path = "../esp-hal/esp-radio" }  # Disabled for minimal build
+esp-hal = { path = "../esp-hal/esp-hal" }
+esp-rom-sys = { path = "../esp-hal/esp-rom-sys" }
+esp-alloc = { path = "../esp-hal/esp-alloc" }
+esp-rtos = { path = "../esp-hal/esp-rtos" }
+rlsf = { path = "patches/rlsf" }
+
+[profile.dev]
+# Rust debug is too slow.
+# For debug builds always builds with some optimization
+opt-level = "s"
+
+[profile.release]
+codegen-units    = 1     # LLVM can perform better optimizations using a single thread
+debug            = 2
+debug-assertions = false
+incremental      = false
+lto              = 'fat'
+opt-level        = 's'
+overflow-checks  = false
